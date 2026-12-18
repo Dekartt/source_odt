@@ -63,18 +63,18 @@ def btn(label: str, variant: str = "mag") -> str:
     return f'<span class="ui-btn ui-{variant}">«{html.escape(label)}»</span>'
 
 
-def render_screenshot_slot(filename: str, window_title: str, accent: str, rec_size: str, height_px: int = 330) -> str:
+def render_screenshot_slot(filename: str, window_title: str, accent: str, rec_size: str, flex_grow: float = 1.0) -> str:
     png_path = SCREENSHOTS_DIR / filename
     if png_path.is_file():
         b64 = base64.b64encode(png_path.read_bytes()).decode("ascii")
         return (
-            f'<div class="shot-box shot-filled border-{accent}" style="height:{height_px}px;">'
+            f'<div class="shot-box shot-filled border-{accent}" style="flex:{flex_grow} 1 0; min-height:0;">'
             f'<img src="data:image/png;base64,{b64}" alt="{html.escape(window_title)}">'
-            f'<div class="shot-cap">Окно {html.escape(window_title)} · <code>screenshots/{html.escape(filename)}</code></div>'
+            f'<div class="shot-cap">Окно {html.escape(window_title)}</div>'
             f'</div>'
         )
     return (
-        f'<div class="shot-box shot-placeholder border-{accent}" style="height:{height_px}px;">'
+        f'<div class="shot-box shot-placeholder border-{accent}" style="flex:{flex_grow} 1 0; min-height:0;">'
         f'<div class="shot-icon text-{accent}">{ICON_CAMERA}</div>'
         f'<div class="shot-title">{html.escape(window_title)}</div>'
         f'<div class="shot-meta">Место для скриншота · файл <code>screenshots/{html.escape(filename)}</code> · размер {html.escape(rec_size)}</div>'
@@ -206,26 +206,33 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-2">
       {header_bar("toc", "НАВИГАЦИЯ", "Интерактивное оглавление и карта ролей комплекса «3in1»", "cyan")}
-      <div class="body-grid cols-62-38">
-        <div class="card border-cyan">
+      <div class="body-grid cols-58-42">
+        <div class="card card-fill border-cyan">
           <div class="card-h">Быстрый переход к любому слайду (нажмите на строку)</div>
-          <div class="toc-grid">{toc_html}</div>
+          <div class="toc-grid toc-stretch">{toc_html}</div>
         </div>
         <div class="col-stack">
-          <div class="card border-lime">
+          <div class="card border-lime" style="flex:1 1 auto;">
             <div class="card-h text-lime">{ICON_DOC} Архитектура файлов (что открывает сотрудник)</div>
-            <p class="p-sm">Комплекс состоит из <strong>4 входных файлов</strong> и общей соседней папки <code>3in1-8_данные/</code>:</p>
-            <table class="tbl">
-              <tr><th>Ролевой файл</th><th>Кто открывает и права</th></tr>
-              <tr><td><code>Registrator.odt</code></td><td>Регистратор / Подразделения: ввод данных; кнопка {btn("Подготовить письмо", "mag")} скрыта; в «Отсутствующих» структура/порядок только для просмотра.</td></tr>
-              <tr><td><code>Sostavitel_Absent.odt</code></td><td>Составитель «Отсутствующие»: полный доступ + DOCX + рассылка.</td></tr>
-              <tr><td><code>Sostavitel_Secretariat.odt</code></td><td>Секретариат «Присутствующие»: дата, № протокола, внешние, DOC.</td></tr>
-              <tr><td><code>Sostavitel_Povestka (1).odt</code></td><td>Составитель ПО «Повестка»: 4 источника, сортировка, сборка ODT.</td></tr>
+            <p class="p-sm">Комплекс состоит из <strong>4 входных ролевых файлов</strong> и общей соседней папки <code>3in1-8_данные/</code>:</p>
+            <table class="tbl tbl-lg">
+              <tr><th>Ролевой файл</th><th>Кто открывает и доступные права</th></tr>
+              <tr><td><code>Registrator.odt</code></td><td>Регистратор / Подразделения: ввод сведений во всех 3 модулях; кнопка {btn("Подготовить письмо", "mag")} скрыта; в «Отсутствующих» структура/порядок только для просмотра.</td></tr>
+              <tr><td><code>Sostavitel_Absent.odt</code></td><td>Составитель «Отсутствующие»: полный доступ, структура, сортировка, отчёт DOCX и рассылка.</td></tr>
+              <tr><td><code>Sostavitel_Secretariat.odt</code></td><td>Секретариат «Присутствующие»: дата заседания, № протокола, внешние организации, отчёт DOC и рассылка.</td></tr>
+              <tr><td><code>Sostavitel_Povestka (1).odt</code></td><td>Составитель ПО «Повестка»: дата ПО, 4 исходных файла, включение должностей, сборка повестки ODT.</td></tr>
             </table>
           </div>
+          <div class="card border-cyan">
+            <div class="card-h text-cyan">Состав обязательной папки <code>3in1-8_данные/</code></div>
+            <ul class="ul-clean">
+              <li>Внутренние модули: <code>absent/absent.odt</code>, <code>present/present.odt</code>, <code>povestka/povestka.odt</code> — открываются <strong>только</strong> через свой ролевой файл.</li>
+              <li>Общие данные и результаты: <code>Общие_данные/</code> (структура, адресаты, вопросы), <code>Повестки/</code> (готовые <code>.odt</code>), <code>suite_launcher.txt</code>.</li>
+            </ul>
+          </div>
           <div class="callout call-lime">
-            <div class="call-tag text-lime">ВАЖНО</div>
-            <p>Файлы внутри <code>3in1-8_данные/</code> (<code>absent/absent.odt</code>, <code>present/present.odt</code>, <code>povestka/povestka.odt</code>) напрямую открывать не нужно — они запускаются автоматически из вашего ролевого файла. При старте каждый из 4 актуальных лаунчеров сам снимает свой файл блокировки <code>.~lock.&lt;имя&gt;#</code>.</p>
+            <div class="call-tag text-lime">ВАЖНО · АВТОСНЯТИЕ БЛОКИРОВКИ</div>
+            <p>При старте каждый из 4 актуальных ролевых лаунчеров открывается в режиме «только чтение» и сам снимает свой файл блокировки <code>.~lock.&lt;имя&gt;#</code> процедурой <code>SuiteReleaseOwnLock</code>.</p>
           </div>
         </div>
       </div>
@@ -237,26 +244,33 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-3">
       {header_bar("start", "ОБЩИЙ СТАРТ", "Первый запуск, безопасность макросов и различия Windows / Astra Linux", "cyan")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-50-50">
         <div class="col-stack">
-          <div class="card border-cyan">
+          <div class="card border-cyan" style="flex:1 1 auto;">
             <div class="card-h text-cyan">Пошаговый запуск и настройка LibreOffice Writer</div>
-            <div class="step-list">
+            <div class="step-list step-spacious">
               <div class="step-item"><span class="st-n text-cyan">01</span><div>Нажмите правой кнопкой мыши по своему ролевому файлу (например, <code>Registrator.odt</code>) → {btn("Открыть с помощью", "cyan")} → {btn("LibreOffice Writer", "cyan")}.</div></div>
-              <div class="step-item"><span class="st-n text-cyan">02</span><div>Если появилось окно безопасности — нажмите {btn("Включить макросы", "lime")}.</div></div>
-              <div class="step-item"><span class="st-n text-cyan">03</span><div>Если макросы заблокированы и окно комплекса не открылось: откройте {btn("Сервис", "mag")} → {btn("Параметры", "mag")} → {btn("Безопасность", "mag")} → {btn("Безопасность макросов", "mag")} → отметьте {btn("Средний", "lime")} → {btn("ОК", "lime")}.</div></div>
-              <div class="step-item"><span class="st-n text-cyan">04</span><div>Полностью закройте документ, откройте его повторно и нажмите {btn("Включить макросы", "lime")}. Лаунчер запустится сам.</div></div>
+              <div class="step-item"><span class="st-n text-cyan">02</span><div>Если появилось окно безопасности макросов — нажмите {btn("Включить макросы", "lime")}.</div></div>
+              <div class="step-item"><span class="st-n text-cyan">03</span><div>Если макросы заблокированы и окно комплекса не открылось: откройте {btn("Сервис", "mag")} → {btn("Параметры", "mag")} → {btn("Безопасность", "mag")} → {btn("Безопасность макросов", "mag")} → отметьте уровень {btn("Средний", "lime")} → {btn("ОК", "lime")}.</div></div>
+              <div class="step-item"><span class="st-n text-cyan">04</span><div>Полностью закройте документ, откройте его повторно и нажмите {btn("Включить макросы", "lime")}. Окно выбора модуля запустится само.</div></div>
             </div>
           </div>
+          <div class="card border-lime">
+            <div class="card-h text-lime">Что происходит автоматически при открытии файла</div>
+            <ul class="ul-clean">
+              <li>Событие открытия документа запускает процедуру <code>Suite.Start</code> в режиме «только чтение».</li>
+              <li>Лаунчер снимает собственный <code>.~lock</code>-файл, записывает имя файла входа в <code>3in1-8_данные/suite_launcher.txt</code> и считывает логин ОС (при пустых переменных просит ввести логин вручную).</li>
+            </ul>
+          </div>
           <div class="callout call-mag">
-            <div class="call-tag text-mag">ВНИМАНИЕ</div>
-            <p><strong>Обязательная папка:</strong> рядом с ролевым файлом должна лежать папка <code>3in1-8_данные</code> (с <code>absent/absent.odt</code>, <code>present/present.odt</code>, <code>povestka/povestka.odt</code>, <code>Общие_данные</code>). Иначе появится ошибка: <em>«Не найдена рабочая папка 3in1-8_данные или её файлы...»</em></p>
+            <div class="call-tag text-mag">ВНИМАНИЕ · ОБЯЗАТЕЛЬНАЯ ПАПКА</div>
+            <p>Рядом с ролевым файлом должна лежать папка <code>3in1-8_данные/</code> (с <code>absent/absent.odt</code>, <code>present/present.odt</code>, <code>povestka/povestka.odt</code>, <code>Общие_данные/</code>). Иначе появится ошибка: <em>«Не найдена рабочая папка 3in1-8_данные или её файлы...»</em></p>
           </div>
         </div>
         <div class="col-stack">
-          <div class="card border-mag">
+          <div class="card border-mag" style="flex:1 1 auto;">
             <div class="card-h text-mag">Различия Windows и Astra Linux (по коду комплекса)</div>
-            <table class="tbl">
+            <table class="tbl tbl-relaxed">
               <tr><th>Параметр</th><th>Windows</th><th>Astra Linux</th></tr>
               <tr><td>Логин пользователя ОС</td><td>Читается переменная <code>USERNAME</code>. Если пуста — запрос ввода вручную.</td><td>Читаются <code>USER</code>, затем <code>LOGNAME</code>. При отсутствии — ввод вручную.</td></tr>
               <tr><td>Почтовый клиент для рассылки</td><td>Вариант {btn("Почтовая программа Windows по умолчанию", "cyan")} (проверяет ветку реестра для <code>mailto</code> / Outlook).</td><td>Вариант {btn("Evolution", "cyan")} — запуск <code>/usr/bin/evolution</code>.</td></tr>
@@ -264,9 +278,16 @@ def build_slides_html() -> str:
               <tr><td>Ярлыки и скрипты <code>.sh/.bat/.desktop</code></td><td colspan="2">В репозитории <code>[уточнить]</code> (не найдены — запуск через контекстное меню файла).</td></tr>
             </table>
           </div>
+          <div class="card border-cyan">
+            <div class="card-h text-cyan">Если макросы не запустились — быстрая проверка</div>
+            <ul class="ul-clean">
+              <li>Убедитесь, что выбран уровень безопасности макросов {btn("Средний", "lime")}, а все окна LibreOffice были закрыты перед повторным открытием файла.</li>
+              <li>Если появилось окно <em>«3in1 - причина ошибки»</em> (<em>«Не удалось открыть комплекс 3in1...»</em>) — проверьте наличие распакованной папки <code>3in1-8_данные/</code> рядом с ODT и права доступа к ней.</li>
+            </ul>
+          </div>
           <div class="callout call-cyan">
             <div class="call-tag text-cyan">СОВЕТ</div>
-            <p>Имя последнего открытого ролевого файла автоматически записывается в <code>3in1-8_данные/suite_launcher.txt</code>, а выбранные подразделения привязываются к логину ОС — например, к учётной записи <code>Иванов И.И.</code></p>
+            <p>Выбранные подразделения привязываются к логину ОС — например, к учётной записи <code>Иванов И.И.</code> (файл <code>Служебные_данные/user_&lt;логин&gt;.txt</code>).</p>
           </div>
         </div>
       </div>
@@ -278,9 +299,9 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-4">
       {header_bar("start", "ОБЩИЙ СТАРТ", "Выбор модуля «3in1» и правильное завершение работы", "cyan")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-left">
         <div class="col-stack">
-          {render_screenshot_slot("01_launcher.png", "«3in1 · Отсутствующие / Секретариат / ОРПСР»", "cyan", "~1240×630 px", 370)}
+          {render_screenshot_slot("01_launcher.png", "«3in1 · Отсутствующие / Секретариат / ОРПСР»", "cyan", "~1240×630 px", 1.0)}
           <div class="card border-cyan">
             <div class="card-h text-cyan">Кликабельные переходы по модулям в этой инструкции</div>
             <div class="mini-links">
@@ -291,20 +312,21 @@ def build_slides_html() -> str:
           </div>
         </div>
         <div class="col-stack">
-          <div class="card border-cyan">
+          <div class="card border-cyan" style="flex:1 1 auto;">
             <div class="card-h text-cyan">Кнопки окна «3in1 · Отсутствующие / Секретариат / ОРПСР»</div>
-            <div class="step-list">
-              <div class="step-item"><span class="st-n text-cyan">01</span><div>{btn("◷  Список отсутствующих", "cyan")} — сведения об отсутствующих руководителях и замещении (DOCX).</div></div>
-              <div class="step-item"><span class="st-n text-mag">02</span><div>{btn("☷  Повестка заседания и список присутствующих - Секретариат", "mag")} — состав произвольного заседания (DOC).</div></div>
-              <div class="step-item"><span class="st-n text-lime">03</span><div>{btn("▤  Повестка заседания ПО и список присутствующих - ОРПСР", "lime")} — повестка проектного офиса и доклады (ODT).</div></div>
+            <div class="step-list step-spacious">
+              <div class="step-item"><span class="st-n text-cyan">01</span><div>{btn("◷  Список отсутствующих", "cyan")} — сведения об отсутствующих руководителях и замещении (DOCX, скрыто открывает <code>absent/absent.odt</code>).</div></div>
+              <div class="step-item"><span class="st-n text-mag">02</span><div>{btn("☷  Повестка заседания и список присутствующих - Секретариат", "mag")} — состав произвольного заседания и вопросы (DOC, скрыто открывает <code>present/present.odt</code>).</div></div>
+              <div class="step-item"><span class="st-n text-lime">03</span><div>{btn("▤  Повестка заседания ПО и список присутствующих - ОРПСР", "lime")} — повестка проектного офиса и доклады (ODT, скрыто открывает <code>povestka/povestka.odt</code>).</div></div>
             </div>
           </div>
-          <div class="card border-lime">
+          <div class="card border-lime" style="flex:1 1 auto;">
             <div class="card-h text-lime">{ICON_LOCK} Как правильно закрывать программу (без «зависаний»)</div>
-            <ul class="ul-clean">
+            <ul class="ul-clean ul-lg">
               <li>Отдельной кнопки «Выход» в интерфейсе <strong>нет</strong> — для выхода нажимайте кнопку {btn("Закрыть", "mag")}.</li>
-              <li>Кнопка {btn("Главное окно 3in1", "cyan")} или {btn("Закрыть", "mag")} в меню модуля корректно выгружает скрытый документ (<code>d.close(True)</code>) и возвращает в лаунчер.</li>
-              <li>Внутри форм ввода сначала нажмите {btn("Подтвердить правильность внесения данных", "lime")}, и только потом {btn("Закрыть", "mag")} — иначе программа предупредит об отмене несохранённых правок.</li>
+              <li>Кнопка {btn("Главное окно 3in1", "cyan")} или {btn("Закрыть", "mag")} в меню модуля принудительно выгружает скрытый документ (<code>d.close(True)</code>) и возвращает в лаунчер.</li>
+              <li>Внутри форм ввода сначала нажмите {btn("Подтвердить правильность внесения данных", "lime")}, и только потом {btn("Закрыть", "mag")} — иначе появится предупреждение <em>«Есть неподтверждённые изменения...»</em></li>
+              <li>Если открывали модуль в обход ролевого лаунчера — выйдет ошибка <em>«Откройте основной ODT комплекса из папки рядом с рабочими данными.»</em></li>
             </ul>
           </div>
         </div>
@@ -317,26 +339,33 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-5">
       {header_bar("absent", "ОТСУТСТВУЮЩИЕ", "Роль «Регистратор»: выбор служб, ввод периодов и подтверждение", "cyan")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-right-balanced">
         <div class="col-stack">
-          <div class="card border-cyan">
+          <div class="card border-cyan" style="flex:1 1 auto;">
             <div class="card-h text-cyan">Сценарий Регистратора (<code>Registrator.odt</code> → 5 шагов)</div>
             <div class="step-list">
               <div class="step-item"><span class="st-n text-cyan">01</span><div>Нажмите {btn("◷  Список отсутствующих", "cyan")}. При первом входе в окне {btn("Выбор служб", "cyan")} отметьте свои подразделения и нажмите {btn("Сохранить выбор", "cyan")}. Позже список меняется кнопкой {btn("Скорректировать список руководителей для замещения", "cyan")}.</div></div>
               <div class="step-item"><span class="st-n text-cyan">02</span><div>В меню {btn("Формирование списка отсутствующих руководителей", "cyan")} нажмите {btn("Заполнить сведения об отсутствующих руководителях", "cyan")}.</div></div>
-              <div class="step-item"><span class="st-n text-cyan">03</span><div>Найдите руководителя через {btn("Поиск руководителя", "cyan")} или фильтры {btn("Скрыть присутствующих", "cyan")} / {btn("Показать все периоды", "cyan")}. Нажмите {btn("+", "mag")} слева от строки (или поставьте флажок {btn("Отсутствует", "mag")}; для правки существующего периода — {btn("✎", "mag")}).</div></div>
-              <div class="step-item"><span class="st-n text-cyan">04</span><div>В карточке {btn("Период отсутствия и замещение", "cyan")} заполните {btn("Отсутствует с", "mag")}, {btn("Отсутствует по", "mag")}, {btn("Причина", "mag")}, {btn("ФИО замещающего", "mag")} (например, <code>Петров Пётр Петрович</code>) и {btn("Должность замещающего", "mag")} → нажмите {btn("Сохранить", "lime")}.</div></div>
+              <div class="step-item"><span class="st-n text-cyan">03</span><div>Найдите руководителя через {btn("Поиск руководителя", "cyan")} или фильтры {btn("Скрыть присутствующих", "cyan")} / {btn("Показать все периоды", "cyan")}. Нажмите {btn("+", "mag")} слева от строки (или поставьте флажок {btn("Отсутствует", "mag")}; для правки периода — {btn("✎", "mag")}).</div></div>
+              <div class="step-item"><span class="st-n text-cyan">04</span><div>В карточке {btn("Период отсутствия и замещение", "cyan")} заполните {btn("Отсутствует с", "mag")}, {btn("Отсутствует по", "mag")}, {btn("Причина", "mag")}, {btn("ФИО замещающего", "mag")} (например, <code>Петров Пётр Петрович</code>) и {btn("Должность замещающего", "mag")} → {btn("Сохранить", "lime")}.</div></div>
               <div class="step-item"><span class="st-n text-lime">05</span><div>Обязательно нажмите синюю кнопку {btn("Подтвердить правильность внесения данных", "lime")} (даже если все руководители на месте) и закройте форму кнопкой {btn("Закрыть", "mag")}.</div></div>
             </div>
           </div>
+          <div class="card border-mag">
+            <div class="card-h text-mag">Правка, удаление периода и частые проверки</div>
+            <ul class="ul-clean">
+              <li>Для удаления или корректировки сохранённого периода откройте его кнопкой {btn("✎", "mag")} и используйте {btn("Удалить период", "mag")} либо снимите флажок {btn("Отсутствует", "mag")}.</li>
+              <li>Ошибки карточки: <em>«Дата окончания должна быть не раньше даты начала.»</em>, <em>«Заполните ФИО и должность замещающего.»</em>, <em>«Укажите причину отсутствия.»</em></li>
+            </ul>
+          </div>
           <div class="callout call-cyan">
-            <div class="call-tag text-cyan">СОВЕТ</div>
+            <div class="call-tag text-cyan">СОВЕТ · ВАКАНСИЯ</div>
             <p>Если в структуре отмечена вакансия, заголовок карточки меняется на <em>«Назначение и. о. на вакантную должность»</em>, а поля <em>«С даты (необяз.)»</em> и <em>«Условие (необяз.)»</em> можно не заполнять.</p>
           </div>
         </div>
         <div class="col-stack">
-          {render_screenshot_slot("02_absent_table.png", "«Сведения об отсутствующих руководителях»", "cyan", "~1230×720 px", 292)}
-          {render_screenshot_slot("03_absent_editor.png", "«Период отсутствия и замещение»", "cyan", "~960×640 px", 292)}
+          {render_screenshot_slot("02_absent_table.png", "«Сведения об отсутствующих руководителях»", "cyan", "~1230×720 px", 1.12)}
+          {render_screenshot_slot("03_absent_editor.png", "«Период отсутствия и замещение»", "cyan", "~960×640 px", 1.0)}
         </div>
       </div>
       {footer_bar(5)}
@@ -347,9 +376,9 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-6">
       {header_bar("absent", "ОТСУТСТВУЮЩИЕ", "Роль «Составитель»: структура, сортировка, отчёт DOCX и ошибки", "cyan")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-right">
         <div class="col-stack">
-          <div class="card border-cyan">
+          <div class="card border-cyan" style="flex:1 1 auto;">
             <div class="card-h text-cyan">Сценарии Составителя (<code>Sostavitel_Absent.odt</code>)</div>
             <div class="step-list">
               <div class="step-item"><span class="st-n text-cyan">01</span><div><strong>Структура служб:</strong> нажмите {btn("Создать / редактировать структуру служб", "cyan")}. Слева — {btn("Добавить службу", "mag")} / {btn("Изменить", "mag")} / {btn("Удалить", "mag")}; справа — {btn("Добавить строку", "mag")} (первая строка — функциональный руководитель), {btn("Вверх", "mag")} / {btn("Вниз", "mag")}. При вакансии отметьте {btn("Вакантная должность (ФИО будет очищено)", "mag")}. Нажмите {btn("Сохранить структуру", "lime")}.</div></div>
@@ -363,16 +392,17 @@ def build_slides_html() -> str:
               <tr><th>Сообщение в окне</th><th>Что сделать</th></tr>
               <tr><td><em>«Отметьте хотя бы одну службу.»</em></td><td>Поставить ≥1 галочки в «Выбор служб».</td></tr>
               <tr><td><em>«Дата окончания должна быть не раньше даты начала.»</em></td><td>Исправить даты в карточке отсутствия.</td></tr>
-              <tr><td><em>«Есть неподтверждённые изменения. Закрыть форму и отменить их?»</em></td><td>Ответить «Нет» и нажать {btn("Подтвердить правильность внесения данных", "lime")}.</td></tr>
+              <tr><td><em>«Есть неподтверждённые изменения. Закрыть форму и отменить их?»</em></td><td>Ответить «Нет» и нажать {btn("Подтвердить правильность внесения данных", "lime")}</td></tr>
               <tr><td><em>«Этот файл уже открыт и содержит несохранённые изменения...»</em></td><td>Закрыть DOCX без сохранения и повторить.</td></tr>
+              <tr><td><em>«Введите целый номер строки.»</em> / <em>«Номер должен быть от 1 до N.»</em></td><td>Ввести корректный номер в поле {btn("На место №", "mag")}.</td></tr>
             </table>
           </div>
         </div>
         <div class="col-stack">
-          {render_screenshot_slot("04_absent_main.png", "«Формирование списка отсутствующих руководителей»", "cyan", "~1000×730 px", 440)}
+          {render_screenshot_slot("04_absent_main.png", "«Формирование списка отсутствующих руководителей»", "cyan", "~1000×730 px", 1.0)}
           <div class="callout call-lime">
-            <div class="call-tag text-lime">ВАЖНО</div>
-            <p>Для Регистратора окна «Структура служб» и «Порядок сортировки» открываются с пометками <em>«Структура служб — просмотр»</em> и <em>«Только просмотр»</em>, а кнопка {btn("Подготовить письмо", "mag")} скрыта.</p>
+            <div class="call-tag text-lime">ВАЖНО · ОГРАНИЧЕНИЯ РЕГИСТРАТОРА</div>
+            <p>Для Регистратора (<code>Registrator.odt</code>) окна «Структура служб» и «Порядок сортировки» открываются с пометками <em>«Структура служб — просмотр»</em> и <em>«Только просмотр»</em>, а кнопка {btn("Подготовить письмо", "mag")} скрыта.</p>
           </div>
         </div>
       </div>
@@ -384,11 +414,11 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-7">
       {header_bar("absent", "РАССЫЛКА · ВСЕ 3 МОДУЛЯ", "Общий справочник адресатов и полуавтоматическая подготовка письма", "cyan")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-right">
         <div class="col-stack">
-          <div class="card border-cyan">
+          <div class="card border-cyan" style="flex:1 1 auto;">
             <div class="card-h text-cyan">{ICON_MAIL} Настройка адресатов и сбор письма</div>
-            <div class="step-list">
+            <div class="step-list step-spacious">
               <div class="step-item"><span class="st-n text-cyan">01</span><div><strong>База адресатов:</strong> нажмите {btn("Общий справочник адресатов", "cyan")} (единая база для всех 3 модулей). Кнопками {btn("Добавить", "mag")} / {btn("Изменить", "mag")} введите основной и резервный email (например, <code>user@example.local</code>), выберите {btn("Кому отправлять", "mag")}: <em>«Основной»</em>, <em>«Резервный»</em> или <em>«Оба»</em>, проверьте {btn("Доступен для выбора", "lime")} → {btn("Сохранить запись", "lime")} → {btn("Сохранить список", "lime")}.</div></div>
               <div class="step-item"><span class="st-n text-cyan">02</span><div><strong>Подготовка письма (доступно Составителям/Секретариату):</strong> нажмите {btn("Подготовить письмо", "mag")}. Отметьте нужных получателей или нажмите {btn("Выбрать всех", "cyan")} / {btn("Снять все", "cyan")}.</div></div>
               <div class="step-item"><span class="st-n text-cyan">03</span><div>Отредактируйте тему и текст (шаблон можно запомнить кнопкой {btn("Сохранить текст", "cyan")}), выберите клиент: {btn("Evolution", "cyan")} (Astra Linux) или {btn("Почтовая программа Windows по умолчанию", "cyan")} (Windows) и режим {btn("Полуавтоматическое открытие", "lime")}.</div></div>
@@ -397,14 +427,14 @@ def build_slides_html() -> str:
           </div>
           <div class="callout call-mag">
             <div class="call-tag text-mag">ВНИМАНИЕ · ПОЧТОВЫЙ КЛИЕНТ</div>
-            <p>После нажатия {btn("Создать письмо", "lime")} автоматически откроется окно почтовой программы (<strong>Evolution</strong> в Astra Linux или почтовый клиент Windows) уже со всеми адресами в поле «Кому», темой и текстом. Проверьте письмо и отправьте его вручную как обычное (вложения автоматически не добавляются; SMTP-отправка с паролями отключена и с экранов убрана).</p>
+            <p>После нажатия {btn("Создать письмо", "lime")} автоматически откроется окно почтовой программы (<strong>Evolution</strong> в Astra Linux или почтовый клиент Windows) уже со всеми адресами в поле «Кому», темой и текстом. Проверьте письмо, прикрепите файл при необходимости и отправьте вручную (вложения сами не добавляются; SMTP-отправка с паролями отключена и с экранов убрана).</p>
           </div>
         </div>
         <div class="col-stack">
-          {render_screenshot_slot("05_mail_dialog.png", "«Подготовить письмо» (внутри модуля 3in1; Evolution не снимается)", "cyan", "~1200×670 px", 415)}
+          {render_screenshot_slot("05_mail_dialog.png", "«Подготовить письмо» (внутри модуля 3in1; Evolution не снимается)", "cyan", "~1200×670 px", 1.0)}
           <div class="card border-cyan">
             <div class="card-h text-cyan">Проверка адресов и логов рассылки</div>
-            <p class="p-sm">• В адресе обязателен символ <code>@</code>, запрещены пробелы, запятые и угловые скобки — при ошибке появится <em>«Исправьте основной email.»</em><br>• Отдельной кнопки «Журнал» в интерфейсе нет; статус и история попыток пишутся в <code>Служебные_данные/mail_status.txt</code> и <code>mail_journal.tsv</code>.</p>
+            <p class="p-sm" style="margin-bottom:0;">• В адресе обязателен символ <code>@</code>, запрещены пробелы, запятые и угловые скобки — при ошибке появится <em>«Исправьте основной email.»</em> или <em>«Исправьте резервный email.»</em><br>• Отдельной кнопки «Журнал» на экране нет; статус и история попыток пишутся в <code>Служебные_данные/mail_status.txt</code> и <code>mail_journal.tsv</code>.</p>
           </div>
         </div>
       </div>
@@ -416,9 +446,9 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-8">
       {header_bar("present", "ПРИСУТСТВУЮЩИЕ", "Роль «Секретариат»: дата заседания, внешние участники и DOC", "mag")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-right-balanced">
         <div class="col-stack">
-          <div class="card border-mag">
+          <div class="card border-mag" style="flex:1 1 auto;">
             <div class="card-h text-mag">Работа Секретариата (<code>Sostavitel_Secretariat.odt</code>)</div>
             <div class="step-list">
               <div class="step-item"><span class="st-n text-mag">01</span><div>Нажмите {btn("☷  Повестка заседания и список присутствующих - Секретариат", "mag")}.</div></div>
@@ -427,14 +457,21 @@ def build_slides_html() -> str:
               <div class="step-item"><span class="st-n text-lime">04</span><div><strong>Формирование DOC:</strong> проверьте {btn("Создать / редактировать структуру служб", "cyan")} и {btn("Порядок сортировки", "cyan")}, затем нажмите {btn("Сформировать список на ДД.ММ.ГГГГ", "lime")}. При наличии подтвердите замену (окно <em>«DOC»</em>).</div></div>
             </div>
           </div>
+          <div class="card border-cyan">
+            <div class="card-h text-cyan">Правила и проверки Секретариата</div>
+            <ul class="ul-clean">
+              <li>При незаполненных ФИО или организации во внешнем списке появится <em>«Поля не заполнены»</em>: <em>«Заполните ФИО и организацию. Должность можно оставить пустой.»</em></li>
+              <li>Если часть служб не подтвердила данные, выйдет предупреждение <em>«Не подтверждены службы — их участники пока не включены: ...»</em></li>
+            </ul>
+          </div>
           <div class="callout call-lime">
-            <div class="call-tag text-lime">ИТОГОВЫЙ ФАЙЛ DOC</div>
-            <p>Создаётся документ <code>Список_присутствующих_&lt;ДД.ММ.ГГГГ&gt;.doc</code> (формат MS Word 97 по встроенному шаблону <code>Templates/attendance.doc</code>) в папке <code>3in1-8_данные/present/</code> (при нехватке прав — папка <code>Work</code> или <code>Temp</code> LibreOffice).</p>
+            <div class="call-tag text-lime">ИТОГОВЫЙ ФАЙЛ DOC И МЕСТО СОХРАНЕНИЯ</div>
+            <p>Создаётся документ <code>Список_присутствующих_&lt;ДД.ММ.ГГГГ&gt;.doc</code> (MS Word 97 по шаблону <code>Templates/attendance.doc</code>) в <code>3in1-8_данные/present/</code>; при нехватке прав — папка <code>Work</code> или <code>Temp</code> LibreOffice.</p>
           </div>
         </div>
         <div class="col-stack">
-          {render_screenshot_slot("06_present_main.png", "«Повестка заседания и список присутствующих - Секретариат»", "mag", "~1000×730 px", 335)}
-          {render_screenshot_slot("07_present_date.png", "«Секретариат · Дата заседания»", "mag", "~820×330 px", 250)}
+          {render_screenshot_slot("06_present_main.png", "«Повестка заседания и список присутствующих - Секретариат»", "mag", "~1000×730 px", 1.55)}
+          {render_screenshot_slot("07_present_date.png", "«Секретариат · Дата заседания»", "mag", "~820×330 px", 1.0)}
         </div>
       </div>
       {footer_bar(8)}
@@ -445,9 +482,9 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-9">
       {header_bar("present", "ПРИСУТСТВУЮЩИЕ", "Роль «Подразделения / Регистратор»: участие, вопросы и ошибки", "mag")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-right">
         <div class="col-stack">
-          <div class="card border-mag">
+          <div class="card border-mag" style="flex:1 1 auto;">
             <div class="card-h text-mag">Ввод сведений подразделением (<code>Registrator.odt</code>)</div>
             <div class="step-list">
               <div class="step-item"><span class="st-n text-mag">01</span><div>Откройте модуль «Секретариат». При первом входе отметьте свои службы в окне {btn("Выбор служб", "cyan")} → {btn("Сохранить выбор", "cyan")}.</div></div>
@@ -470,9 +507,9 @@ def build_slides_html() -> str:
           </div>
         </div>
         <div class="col-stack">
-          {render_screenshot_slot("08_present_form.png", "«Сведения об участниках заседания»", "mag", "~1230×715 px", 460)}
+          {render_screenshot_slot("08_present_form.png", "«Сведения об участниках заседания»", "mag", "~1230×715 px", 1.0)}
           <div class="callout call-cyan">
-            <div class="call-tag text-cyan">СОВЕТ</div>
+            <div class="call-tag text-cyan">СОВЕТ · РАЗДЕЛЕНИЕ ВОПРОСОВ</div>
             <p>Вопросы Секретариата хранятся в <code>Общие_данные/question_present_&lt;дата&gt;_&lt;id&gt;.tsv</code> и не пересекаются с вопросами проектного офиса ОРПСР.</p>
           </div>
         </div>
@@ -485,14 +522,14 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-10">
       {header_bar("povestka", "ПОВЕСТКА · ОРПСР", "Назначение модуля, дата проектного офиса и 4 исходных файла", "lime")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-right-balanced">
         <div class="col-stack">
           <div class="card border-lime">
             <div class="card-h text-lime">Для чего нужен модуль и кто в нём работает</div>
             <p class="p-sm">Модуль формирует готовую повестку заседания проектного офиса (ОРПСР) в формате <code>.odt</code>, автоматически объединяя корпоративный шаблон, файл должностей, список рассылки и последний Excel замещений с отметками подразделений о присутствии, заместителях и докладах.</p>
-            <p class="p-sm"><strong>Роли:</strong> 1) <strong>Составитель повестки проект-офиса (ОРПСР)</strong> — открывает <code>Sostavitel_Povestka (1).odt</code>; 2) <strong>Регистратор / Подразделения</strong> — открывает <code>Registrator.odt</code>.</p>
+            <p class="p-sm" style="margin-bottom:0;"><strong>Роли:</strong> 1) <strong>Составитель повестки проект-офиса (ОРПСР)</strong> — открывает <code>Sostavitel_Povestka (1).odt</code>; 2) <strong>Регистратор / Подразделения</strong> — открывает <code>Registrator.odt</code>.</p>
           </div>
-          <div class="card border-lime">
+          <div class="card border-lime" style="flex:1 1 auto;">
             <div class="card-h text-lime">Сценарии 1–2 (Составитель): дата ПО и настройка источников</div>
             <div class="step-list">
               <div class="step-item"><span class="st-n text-lime">01</span><div><strong>Дата заседания:</strong> в меню {btn("Повестка заседания ПО и список присутствующих - ОРПСР", "lime")} нажмите {btn("Дата заседания: ДД.ММ.ГГГГ", "lime")} → в окне {btn("ОРПСР · Дата проектного офиса", "lime")} выберите дату и нажмите {btn("Задать дату", "lime")} (поля «№ протокола» в этом модуле нет).</div></div>
@@ -500,10 +537,14 @@ def build_slides_html() -> str:
               <div class="step-item"><span class="st-n text-lime">03</span><div>При переезде файлов в <code>&lt;сетевая_папка&gt;</code> нажмите {btn("Изменить…", "mag")}. Кнопка {btn("Используемые файлы…", "cyan")} показывает сохранённый резерв в <code>agenda_backup/</code>.</div></div>
             </div>
           </div>
+          <div class="callout call-cyan">
+            <div class="call-tag text-cyan">РЕЗЕРВ ИСТОЧНИКОВ И ВНЕШНИЕ УЧАСТНИКИ</div>
+            <p>Копии 4 источников автоматически сохраняются в <code>3in1-8_данные/povestka/Служебные_данные/agenda_backup/</code> и выручают при временной недоступности <code>&lt;сетевая_папка&gt;</code>. Приглашённых гостей можно добавить через {btn("Участники других организаций", "mag")}.</p>
+          </div>
         </div>
         <div class="col-stack">
-          {render_screenshot_slot("09_povestka_main.png", "«Повестка заседания ПО и список присутствующих - ОРПСР»", "lime", "~1000×730 px", 325)}
-          {render_screenshot_slot("10_povestka_sources.png", "«Источники повестки ОРПСР — пути запоминаются»", "lime", "~1300×520 px", 260)}
+          {render_screenshot_slot("09_povestka_main.png", "«Повестка заседания ПО и список присутствующих - ОРПСР»", "lime", "~1000×730 px", 1.48)}
+          {render_screenshot_slot("10_povestka_sources.png", "«Источники повестки ОРПСР — пути запоминаются»", "lime", "~1300×520 px", 1.0)}
         </div>
       </div>
       {footer_bar(10)}
@@ -514,9 +555,9 @@ def build_slides_html() -> str:
     slides.append(f"""
     <section class="slide" id="slide-11">
       {header_bar("povestka", "ПОВЕСТКА · ОРПСР", "Ввод данных подразделениями, порядок, включение и правило 0–3 дней", "lime")}
-      <div class="body-grid cols-52-48">
+      <div class="body-grid cols-shot-right">
         <div class="col-stack">
-          <div class="card border-lime">
+          <div class="card border-lime" style="flex:1 1 auto;">
             <div class="card-h text-lime">Сценарий 3 (Подразделения / Регистратор): участники и доклады</div>
             <div class="step-list">
               <div class="step-item"><span class="st-n text-lime">01</span><div>Нажмите {btn("Участники и доклады на проектном офисе", "lime")} (кнопка <code>cmdFill</code>).</div></div>
@@ -527,7 +568,7 @@ def build_slides_html() -> str:
           </div>
           <div class="card border-cyan">
             <div class="card-h text-cyan">Сценарий 4 (Составитель): сортировка и включение должностей</div>
-            <p class="p-sm">В окне {btn("Порядок сортировки", "cyan")} три колонки: {btn("Номер", "cyan")}, {btn("Должность", "cyan")}, {btn("включить в отчет", "lime")}. Для выбора состава откройте {btn("Включение должностей в повестку ОРПСР", "lime")}, отметьте нужные должности (переход {btn("Назад", "mag")} / {btn("Далее", "mag")}), нажмите {btn("Сохранить", "lime")} → {btn("Сохранить порядок сортировки", "lime")}.</p>
+            <p class="p-sm" style="margin-bottom:0;">В окне {btn("Порядок сортировки", "cyan")} три колонки: {btn("Номер", "cyan")}, {btn("Должность", "cyan")}, {btn("включить в отчет", "lime")}. Для выбора состава откройте {btn("Включение должностей в повестку ОРПСР", "lime")}, отметьте нужные должности (переход {btn("Назад", "mag")} / {btn("Далее", "mag")}), нажмите {btn("Сохранить", "lime")} → {btn("Сохранить порядок сортировки", "lime")}.</p>
           </div>
           <div class="callout call-lime">
             <div class="call-tag text-lime">ОСОБОЕ ПРАВИЛО · ОКНО 0–3 ДНЯ</div>
@@ -535,10 +576,10 @@ def build_slides_html() -> str:
           </div>
         </div>
         <div class="col-stack">
-          {render_screenshot_slot("11_povestka_form.png", "«Участники и доклады на проектном офисе»", "lime", "~1230×715 px", 455)}
+          {render_screenshot_slot("11_povestka_form.png", "«Участники и доклады на проектном офисе»", "lime", "~1230×715 px", 1.0)}
           <div class="callout call-cyan">
-            <div class="call-tag text-cyan">СОВЕТ</div>
-            <p>Вопросы ОРПСР пишутся в <code>question_povestka_&lt;дата&gt;_&lt;id&gt;.tsv</code> и не смешиваются с Секретариатом. При необходимости внешние гости добавляются через {btn("Участники других организаций", "mag")}.</p>
+            <div class="call-tag text-cyan">СОВЕТ · ФАЙЛЫ ВОПРОСОВ</div>
+            <p>Вопросы ОРПСР пишутся в <code>question_povestka_&lt;дата&gt;_&lt;id&gt;.tsv</code> и не смешиваются с Секретариатом. Внешние гости добавляются через {btn("Участники других организаций", "mag")}.</p>
           </div>
         </div>
       </div>
@@ -564,21 +605,29 @@ def build_slides_html() -> str:
             <div class="card-h text-cyan">{ICON_DOC} Итоговый файл и резервное копирование</div>
             <ul class="ul-clean">
               <li><strong>Формат:</strong> <code>.odt</code> (LibreOffice Writer) на базе корпоративного шаблона.</li>
-              <li><strong>Что внутри:</strong> состав участников и замещающих по актуальному Excel + ручным подтверждениям, темы докладов (докладчики выделяются полужирным шрифтом).</li>
-              <li><strong>Куда сохраняется:</strong> папка <code>3in1-8_данные/Повестки/</code> с суффиксом <code>_source_&lt;N&gt;_ACTUAL_...odt</code>.</li>
-              <li><strong>Резерв:</strong> копии 4 источников сохраняются в <code>3in1-8_данные/povestka/Служебные_данные/agenda_backup/</code> и используются, если <code>&lt;сетевая_папка&gt;</code> временно недоступна.</li>
+              <li><strong>Что внутри:</strong> состав участников и замещающих, темы докладов (докладчики выделяются полужирным шрифтом; пометка <em>«без доклада (с докладом)»</em> приводится к корректному виду).</li>
+              <li><strong>Куда сохраняется:</strong> папка <code>3in1-8_данные/Повестки/</code> с суффиксом <code>_source_&lt;N&gt;_ACTUAL_...odt</code> (временный файл <code>Повестка_&lt;дата&gt;_source_&lt;N&gt;.odt</code> удаляется сам).</li>
+              <li><strong>Резерв:</strong> копии 4 источников сохраняются в <code>povestka/Служебные_данные/agenda_backup/</code> и используются, если <code>&lt;сетевая_папка&gt;</code> недоступна.</li>
             </ul>
           </div>
+          <div class="callout call-lime" style="flex:1 1 auto;">
+            <div class="call-tag text-lime">ПРИОРИТЕТ ИСТОЧНИКОВ ПРИ СБОРКЕ ПОВЕСТКИ</div>
+            <p>1) Ручная отметка подразделения с флажком {btn("Учесть присутствие/замещение руководителя в повестке", "lime")}, сохранённая в окне 0–3 дня до даты ПО → 2) Последний Excel замещений из папки источников → 3) Штатный руководитель из структуры служб.</p>
+          </div>
         </div>
-        <div class="card border-mag">
-          <div class="card-h text-mag">{ICON_WARN} Частые ошибки модуля «Повестка» и решения (MsgBox)</div>
-          <table class="tbl">
-            <tr><th>Сообщение MsgBox</th><th>Причина и точное решение</th></tr>
-            <tr><td><em>«Источник недоступен: &lt;сетевая_папка&gt;»</em> или <em>«В папке замещений нет доступных Excel...»</em></td><td>Нет доступа к <code>&lt;сетевая_папка&gt;</code> или в папке замещений пусто. Подключите сетевой диск либо выберите файлы заново через {btn("Настройки исходных файлов…", "lime")} → {btn("Изменить…", "mag")}.</td></tr>
+        <div class="card border-mag card-fill">
+          <div class="card-h text-mag">{ICON_WARN} Частые ошибки и ситуации модуля «Повестка» (MsgBox)</div>
+          <table class="tbl tbl-relaxed" style="flex:1 1 auto;">
+            <tr><th>Ситуация / сообщение MsgBox</th><th>Причина и точное решение</th></tr>
+            <tr><td><em>«Источник недоступен: &lt;сетевая_папка&gt;»</em> / <em>«В папке замещений нет доступных Excel...»</em></td><td>Нет доступа к <code>&lt;сетевая_папка&gt;</code> или в папке замещений пусто. Подключите сеть или перевыберите путь через {btn("Настройки исходных файлов…", "lime")} → {btn("Изменить…", "mag")}.</td></tr>
+            <tr><td><em>«Источник пустой или недоступен для чтения (...)»</em></td><td>Повреждён или заблокирован один из 4 файлов источников — проверьте файл на диске и права чтения.</td></tr>
             <tr><td><em>«В Excel есть конфликтующие замещения...»</em></td><td>В исходном Excel найдены противоречивые записи для одной должности — исправьте дубль в Excel и повторите.</td></tr>
             <tr><td><em>«Заполните текст вопроса для ...»</em> / <em>«Не заполнен текст вопроса: ...»</em></td><td>Стоит флажок {btn("Добавить вопрос", "mag")} при пустом тексте. Впишите тему в {btn("Участники и доклады на проектном офисе", "lime")} или снимите флажок и подтвердите данные.</td></tr>
             <tr><td><em>«Укажите ФИО заместителя для ...»</em></td><td>При выборе {btn("Участвует заместитель", "mag")} не указано ФИО — заполните поле и подтвердите.</td></tr>
-            <tr><td><em>«Неверная дата. Нужен формат ДД.ММ.ГГГГ.»</em></td><td>Перевыберите дату через {btn("Дата заседания: ...", "lime")}.</td></tr>
+            <tr><td><em>«Неверная дата. Нужен формат ДД.ММ.ГГГГ.»</em></td><td>Перевыберите дату через {btn("Дата заседания: ...", "lime")} → {btn("ОРПСР · Дата проектного офиса", "lime")}.</td></tr>
+            <tr><td><em>«Не подтверждены службы — их участники пока не включены: ...»</em></td><td>Подразделениям нужно нажать {btn("Подтвердить правильность внесения данных", "lime")}.</td></tr>
+            <tr><td>Не сработала ручная правка (взялся замещающий из Excel)</td><td>Правка сохранена раньше чем за 3 дня до даты ПО или не поставлен флажок {btn("Учесть присутствие/замещение руководителя в повестке", "lime")}.</td></tr>
+            <tr><td>Должность не попала в итоговую повестку</td><td>Проверьте галочку {btn("включить в отчет", "lime")} в {btn("Порядок сортировки", "cyan")} → {btn("Включение должностей в повестку ОРПСР", "lime")}.</td></tr>
             <tr><td><em>«Повестка не сформирована. Этап: &lt;этап&gt;; ошибка &lt;код&gt;...»</em></td><td>Зафиксируйте этап из текста ошибки, закройте открытые повестки в <code>Повестки/</code> и проверьте права на запись.</td></tr>
           </table>
         </div>
@@ -592,32 +641,52 @@ def build_slides_html() -> str:
     <section class="slide" id="slide-13">
       {header_bar("help", "ПОМОЩЬ · СИТУАЦИИ 1 И 2", "Что делать, если «Программа занята» или «Письмо не открылось»", "mag")}
       <div class="body-grid cols-50-50">
-        <div class="card border-mag">
-          <div class="card-h text-mag">{ICON_LOCK} Ситуация 1: «Программа занята»</div>
-          <p class="p-sm"><strong>Точные сообщения в программе:</strong></p>
-          <ul class="ul-clean">
-            <li><em>«Сведения заняты»</em>: <em>«Одна из выбранных служб сейчас занята другим пользователем или недоступна. Повторите открытие позже. Если проблема не исчезает, обратитесь к администратору.»</em></li>
-            <li><em>«Конфликт сохранения»</em>: <em>«Данные уже изменены другим пользователем. Откройте форму заново; Ваши изменения не записаны.»</em></li>
-            <li><em>«Нет доступа к данным»</em>: <em>«Не удаётся создать файл блокировки... Проверьте права на запись в папку данных и доступность сетевого ресурса.»</em></li>
-            <li><em>«Конфликт сведений»</em>: <em>«Обнаружены разные сведения для одной записи с одинаковой версией... обратитесь к администратору...»</em></li>
-            <li>Системное окно LibreOffice: <em>«Документ уже используется»</em>.</li>
-          </ul>
-          <div class="callout call-cyan" style="margin-top:12px;">
-            <div class="call-tag text-cyan">МЕХАНИЗМ И ДЕЙСТВИЯ</div>
-            <p>При записи на ~1 сек создаётся папка <code>&lt;файл&gt;.lock</code> (10 попыток по 100 мс). Зависшая блокировка старше <strong>300 сек (5 минут)</strong> сбрасывается программой автоматически. Подождите 1–5 минут и откройте форму снова; при ошибке <em>«Конфликт сведений»</em> или блокировке дольше 5 минут — к администратору.</p>
+        <div class="col-stack">
+          <div class="card border-mag" style="flex:1 1 auto;">
+            <div class="card-h text-mag">{ICON_LOCK} Ситуация 1: «Программа занята»</div>
+            <p class="p-sm"><strong>Точные сообщения в программе (<code>MsgBox</code>):</strong></p>
+            <ul class="ul-clean ul-lg">
+              <li><em>«Сведения заняты»</em>: <em>«Одна из выбранных служб сейчас занята другим пользователем или недоступна. Повторите открытие позже. Если проблема не исчезает, обратитесь к администратору.»</em></li>
+              <li><em>«Конфликт сохранения»</em>: <em>«Данные уже изменены другим пользователем. Откройте форму заново; Ваши изменения не записаны.»</em></li>
+              <li><em>«Изменения не перезаписаны»</em>: <em>«Порядок или структура изменены другим пользователем. Закройте и снова откройте Порядок сортировки, чтобы получить актуальные строки.»</em></li>
+              <li><em>«Нет доступа к данным»</em>: <em>«Не удаётся создать файл блокировки... Проверьте права на запись в папку данных и доступность сетевого ресурса.»</em></li>
+              <li><em>«Конфликт сведений»</em>: <em>«Обнаружены разные сведения для одной записи с одинаковой версией. Данные сохранены в исходных файлах. Работа с записью остановлена: обратитесь к администратору...»</em></li>
+              <li>Системное окно LibreOffice: <em>«Документ уже используется»</em> (при открытии старого лаунчера без <code>SuiteReleaseOwnLock</code> или прямом запуске файлов из <code>3in1-8_данные/</code>).</li>
+            </ul>
+          </div>
+          <div class="card border-cyan">
+            <div class="card-h text-cyan">Пошаговые действия при блокировке (шаги 1 → 4)</div>
+            <ul class="ul-clean">
+              <li><strong>Подождать 1–2 мин (таймаут 300 сек):</strong> при записи создаётся каталог <code>&lt;файл&gt;.lock</code> (10 попыток по 100 мс). Зависшая блокировка старше <strong>300 сек (5 минут)</strong> удаляется функцией <code>SuiteBreakStaleLock</code> автоматически.</li>
+              <li><strong>Перезапуск без зависаний:</strong> закройте все окна LibreOffice и откройте актуальный ролевой файл — <code>SuiteReleaseOwnLock</code> сама удалит <code>.~lock.&lt;имя&gt;#</code>.</li>
+              <li><strong>Сетевая папка / эскалация:</strong> при <em>«Нет доступа к данным»</em> проверьте доступ к <code>&lt;сетевая_папка&gt;</code>; при <em>«Конфликт сведений»</em> или блокировке дольше 5 мин — к администратору.</li>
+            </ul>
+          </div>
+          <div class="callout call-mag">
+            <div class="call-tag text-mag">ЕСЛИ ДАТУ ЗАСЕДАНИЯ СМЕНИЛИ ВО ВРЕМЯ РАБОТЫ</div>
+            <p>Окно <em>«Дата изменена»</em>: <em>«Секретариат изменил дату заседания. Закройте программу и откройте снова; текущие данные не будут записаны на другую дату.»</em> — закройте модуль и откройте заново.</p>
           </div>
         </div>
-        <div class="card border-cyan">
-          <div class="card-h text-cyan">{ICON_MAIL} Ситуация 2: «Письмо не открылось»</div>
-          <p class="p-sm"><strong>Различия Astra Linux (Evolution) и Windows:</strong></p>
-          <ul class="ul-clean">
-            <li><strong>Astra Linux:</strong> ищет <code>/usr/bin/evolution</code>. Если его нет — <em>«Evolution не обнаружен в /usr/bin/evolution.»</em> При ошибке ОС — <em>«Этот вариант предназначен для Windows. Выберите Evolution.»</em></li>
-            <li><strong>Windows:</strong> выберите {btn("Почтовая программа Windows по умолчанию", "cyan")} (иначе ошибка <em>«Выберите почтовую программу Windows.»</em>). Если Outlook не настроен — предупреждение <em>«Полуавтомат»</em> с предложением открыть вручную.</li>
-            <li>Сообщение <em>«Команда открытия письма передана. Проверьте его в почтовой программе; отправка и доставка ещё не подтверждены.»</em> означает, что письмо передано клиенту, но <strong>отправить нужно вручную</strong>.</li>
-          </ul>
-          <div class="callout call-lime" style="margin-top:12px;">
-            <div class="call-tag text-lime">ПРОВЕРКА ЖУРНАЛА И ШАГИ</div>
-            <p>1) Проверьте адреса в {btn("Общий справочник адресатов", "cyan")} (<code>user@example.local</code>, без пробелов/запятых, флажок {btn("Доступен для выбора", "lime")}). 2) Проверьте папки «Черновики» / «Исходящие» в Evolution. 3) Кнопки «Журнал» на экране нет — статус пишется в <code>Служебные_данные/mail_status.txt</code> и <code>mail_journal.tsv</code>.</p>
+        <div class="col-stack">
+          <div class="card border-cyan" style="flex:1 1 auto;">
+            <div class="card-h text-cyan">{ICON_MAIL} Ситуация 2: «Письмо не открылось»</div>
+            <p class="p-sm"><strong>Различия Astra Linux (Evolution) и Windows + все ошибки:</strong></p>
+            <ul class="ul-clean ul-lg">
+              <li><strong>Astra Linux:</strong> ищет <code>/usr/bin/evolution</code>. Если не найден — <em>«Evolution не обнаружен в /usr/bin/evolution.»</em> При выборе Windows-варианта на Linux — <em>«Этот вариант предназначен для Windows. Выберите Evolution.»</em></li>
+              <li><strong>Windows:</strong> выберите {btn("Почтовая программа Windows по умолчанию", "cyan")} (иначе <em>«Выберите почтовую программу Windows.»</em>; проверяется ветка реестра <code>mailto</code> / Outlook).</li>
+              <li><strong>Предупреждение <em>«Полуавтомат»</em>:</strong> <em>«Для выбранного клиента автоматическая отправка не подтверждена. Открыть письмо для ручной проверки и отправки?»</em> — согласитесь на ручную проверку.</li>
+              <li><strong>Ошибки адресатов и запуска:</strong> <em>«Исправьте основной email.»</em> / <em>«Исправьте резервный email.»</em> / <em>«Заполните email выбранного получателя или выключите запись из рассылки.»</em> / <em>«Не удалось подготовить письмо. Проверьте почтовый клиент и адреса. Ошибка: ...»</em></li>
+              <li><strong>Успешная передача:</strong> <em>«Команда открытия письма передана. Проверьте его в почтовой программе; отправка и доставка ещё не подтверждены.»</em> — вложения сами не добавляются, отправку завершает пользователь.</li>
+            </ul>
+          </div>
+          <div class="card border-lime">
+            <div class="card-h text-lime">Диагностика рассылки за 4 шага и проверка «Журнала»</div>
+            <div class="step-list">
+              <div class="step-item"><span class="st-n text-lime">01</span><div>Проверьте клиент под вашу ОС ({btn("Evolution", "cyan")} или {btn("Почтовая программа Windows по умолчанию", "cyan")}) и режим {btn("Полуавтоматическое открытие", "lime")}.</div></div>
+              <div class="step-item"><span class="st-n text-lime">02</span><div>В {btn("Общий справочник адресатов", "cyan")} проверьте формат <code>user@example.local</code> (с <code>@</code>, без пробелов/запятых/угловых скобок) и флажок {btn("Доступен для выбора", "lime")}.</div></div>
+              <div class="step-item"><span class="st-n text-lime">03</span><div>Откройте Evolution / почтовик вручную, проверьте «Черновики» и «Исходящие» (вложения прикрепляются вручную).</div></div>
+              <div class="step-item"><span class="st-n text-lime">04</span><div>Кнопки «Журнал» на экране нет — откройте файлы логов <code>Служебные_данные/mail_status.txt</code> и <code>mail_journal.tsv</code>.</div></div>
+            </div>
           </div>
         </div>
       </div>
@@ -630,28 +699,42 @@ def build_slides_html() -> str:
     <section class="slide slide-last" id="slide-14">
       {header_bar("help", "ПОМОЩЬ · СИТУАЦИЯ 3 И ПОДДЕРЖКА", "Что делать, если «Не создался файл», системные сбои и заявка в поддержку", "lime")}
       <div class="body-grid cols-58-42">
-        <div class="card border-lime">
-          <div class="card-h text-lime">{ICON_WARN} Ситуация 3: все причины, почему «Не создался файл» (DOCX / DOC / ODT)</div>
-          <table class="tbl">
-            <tr><th>Причина и модуль</th><th>Реальный текст ошибки и действие</th></tr>
+        <div class="card border-lime card-fill">
+          <div class="card-h text-lime">{ICON_WARN} Ситуация 3: все причины, почему «Не создался файл» или не сохранились данные</div>
+          <table class="tbl tbl-relaxed" style="flex:1 1 auto;">
+            <tr><th>Причина и модуль</th><th>Реальный текст ошибки (MsgBox) и точное действие</th></tr>
             <tr><td>Итоговый файл уже открыт и изменён (<code>absent</code>)</td><td><em>«Справка уже открыта»</em> → закройте файл отчёта в Writer без сохранения и повторите.</td></tr>
             <tr><td>Отменена перезапись файла (<code>absent</code>, <code>present</code>)</td><td>Диалоги <em>«Подтверждение замены»</em> / <em>«DOC»</em> → нажмите «Да» при повторном формировании.</td></tr>
             <tr><td>Нет прав записи / диск занят (<code>absent</code>, <code>present</code>)</td><td><em>«Не удалось сформировать DOCX»</em> / <em>«Ошибка DOC»</em> → проверьте права на <code>3in1-8_данные/&lt;модуль&gt;/</code> (<code>present</code> при ошибке прав сохраняет в <code>Work</code>/<code>Temp</code>).</td></tr>
             <tr><td>Не создана структура служб (<code>absent</code>)</td><td><em>«Сначала создайте структуру служб.»</em> → Составитель должен заполнить структуру.</td></tr>
-            <tr><td>Никто не отмечен присутствующим (<code>present</code>)</td><td><em>«Отметьте хотя бы одного присутствующего участника.»</em> → отметьте личное участие / заместителя.</td></tr>
-            <tr><td>Службы не подтверждены (<code>absent</code>, <code>present</code>)</td><td><em>«Не поданы сведения...»</em> / <em>«Не подтверждены службы — их участники пока не включены...»</em> → нажать {btn("Подтвердить правильность внесения данных", "lime")}.</td></tr>
-            <tr><td>Пустой текст вопроса или недоступна <code>&lt;сетевая_папка&gt;</code> (<code>povestka</code>)</td><td><em>«Не заполнен текст вопроса...»</em> / <em>«Источник недоступен...»</em> → заполнить вопрос или перевыбрать пути через {btn("Настройки исходных файлов…", "lime")}.</td></tr>
+            <tr><td>Никто не отмечен присутствующим (<code>present</code>)</td><td><em>«Отметьте хотя бы одного присутствующего участника.»</em> → отметьте личное участие или заместителя.</td></tr>
+            <tr><td>Службы не подтверждены (<code>absent</code>, <code>present</code>, <code>povestka</code>)</td><td><em>«Не поданы сведения...»</em> / <em>«Не подтверждены службы — их участники пока не включены...»</em> → нажать {btn("Подтвердить правильность внесения данных", "lime")}.</td></tr>
+            <tr><td>Пустой вопрос или недоступна <code>&lt;сетевая_папка&gt;</code> (<code>present</code>, <code>povestka</code>)</td><td><em>«Заполните текст вопроса для ...»</em> / <em>«Источник недоступен...»</em> → заполнить вопрос или обновить пути через {btn("Настройки исходных файлов…", "lime")}.</td></tr>
+            <tr><td>Неполная карточка отсутствия / даты (<code>absent</code>)</td><td><em>«Заполните ФИО и должность замещающего.»</em> / <em>«Укажите причину отсутствия.»</em> / <em>«Дата окончания должна быть не раньше даты начала.»</em></td></tr>
+            <tr><td>Не указан заместитель / гость (<code>present</code>, <code>povestka</code>)</td><td><em>«Укажите ФИО заместителя для ...»</em> / <em>«Заполните ФИО и организацию. Должность можно оставить пустой.»</em></td></tr>
+            <tr><td>Конфликт замещений в Excel (<code>povestka</code>)</td><td><em>«В Excel есть конфликтующие замещения...»</em> → устраните противоречивые дубли по должности в исходном Excel.</td></tr>
+            <tr><td>Не выбраны службы или неверный номер (все модули)</td><td><em>«Отметьте хотя бы одну службу.»</em> (в окне «Выбор служб») / <em>«Введите целый номер строки.»</em> (в «Порядок сортировки»).</td></tr>
           </table>
         </div>
         <div class="col-stack">
           <div class="card border-mag">
-            <div class="card-h text-mag">Другие системные ошибки</div>
+            <div class="card-h text-mag">Другие системные сбои (обработчики ошибок)</div>
             <ul class="ul-clean">
-              <li><em>«Не определён пользователь»</em>: пусты переменные ОС и отменён ручной ввод логина — закройте файл, введите логин при запуске.</li>
-              <li><em>«Откройте основной ODT комплекса...»</em> / <em>«Основной файл перемещён...»</em>: открывайте модуль только через свой ролевой лаунчер рядом с <code>3in1-8_данные/</code>.</li>
+              <li><em>«Не определён пользователь»</em>: пусты <code>USERNAME</code>/<code>USER</code>/<code>LOGNAME</code> и отменён ручной ввод — откройте файл заново и введите логин.</li>
+              <li><em>«Откройте основной ODT комплекса...»</em> / <em>«Основной файл перемещён...»</em>: запускайте только свой ролевой лаунчер рядом с <code>3in1-8_данные/</code>.</li>
+              <li><em>«3in1 - причина ошибки»</em> / <em>«Не найдена рабочая папка 3in1-8_данные...»</em>: проверьте целостность распакованной папки и права доступа.</li>
+              <li><em>«Изменения не подтверждены»</em>: при вопросе о выходе нажмите «Нет» и сохраните форму кнопкой подтверждения.</li>
             </ul>
           </div>
-          <div class="card border-cyan">
+          <div class="card border-lime">
+            <div class="card-h text-lime">{ICON_CHECK} Быстрый чек-лист перед обращением в поддержку</div>
+            <ul class="ul-clean" style="margin-bottom:0;">
+              <li>Включён уровень макросов {btn("Средний", "lime")}, закрыты лишние файлы отчётов (DOCX/DOC/ODT).</li>
+              <li>Проверено, что файл открывался через свой ролевой лаунчер, а доступ к <code>&lt;сетевая_папка&gt;</code> активен.</li>
+              <li>Сделан скриншот точного заголовка и текста окна ошибки (без закрытия до фиксации этапа).</li>
+            </ul>
+          </div>
+          <div class="card border-cyan" style="flex:1 1 auto;">
             <div class="card-h text-cyan">Обращение в поддержку (обезличенный шаблон)</div>
             <p class="p-sm" style="color:#9AA8C7;margin-bottom:6px;">Прямые контакты поддержки в файлах проекта: <code>[уточнить]</code></p>
             <div class="tpl-box">
@@ -703,7 +786,7 @@ code {{
 .slide {{
   width: 1920px;
   height: 1080px;
-  padding: 24px 44px 20px;
+  padding: 16px 26px 12px;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -728,8 +811,8 @@ code {{
   align-items: center;
   justify-content: space-between;
   border-bottom: 1.5px solid #253356;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
   flex-shrink: 0;
 }}
 .brand-wrap {{
@@ -879,60 +962,76 @@ code {{
 .body-grid {{
   flex: 1;
   display: grid;
-  gap: 20px;
+  gap: 16px;
   min-height: 0;
   align-items: stretch;
 }}
 .cols-62-38 {{ grid-template-columns: 1.48fr 1fr; }}
 .cols-52-48 {{ grid-template-columns: 1.08fr 0.92fr; }}
 .cols-48-52 {{ grid-template-columns: 0.95fr 1.05fr; }}
-.cols-58-42 {{ grid-template-columns: 1.28fr 0.92fr; }}
+.cols-58-42 {{ grid-template-columns: 1.24fr 0.96fr; }}
 .cols-50-50 {{ grid-template-columns: 1fr 1fr; }}
+.cols-shot-right {{ grid-template-columns: 0.78fr 1.22fr; }}
+.cols-shot-right-balanced {{ grid-template-columns: 0.84fr 1.16fr; }}
+.cols-shot-left {{ grid-template-columns: 1.22fr 0.78fr; }}
 
 .col-stack {{
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-height: 0;
+  height: 100%;
 }}
 .card {{
   background: #141B2D;
   border: 1.5px solid #2A385C;
   border-radius: 14px;
-  padding: 16px 20px;
+  padding: 14px 18px;
+}}
+.card-fill {{
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }}
 .card-h {{
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: 700;
-  margin-bottom: 11px;
+  margin-bottom: 9px;
 }}
 .p-sm {{
-  font-size: 16px;
-  line-height: 1.42;
-  margin: 0 0 10px;
+  font-size: 15.5px;
+  line-height: 1.38;
+  margin: 0 0 8px;
   color: #DCE5F7;
 }}
 
 /* Steps */
 .step-list {{
   display: grid;
-  gap: 10px;
+  gap: 8px;
+}}
+.step-spacious {{
+  gap: 12px;
 }}
 .step-item {{
   display: grid;
-  grid-template-columns: 42px 1fr;
-  gap: 12px;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
   align-items: start;
-  font-size: 16px;
-  line-height: 1.38;
+  font-size: 15.5px;
+  line-height: 1.36;
   color: #E5ECFA;
   background: #0F1525;
   border: 1px solid #222F4D;
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 8px 11px;
+}}
+.step-spacious .step-item {{
+  font-size: 16.5px;
+  padding: 11px 13px;
 }}
 .st-n {{
   font-size: 20px;
@@ -958,26 +1057,31 @@ code {{
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }}
+.toc-stretch {{
+  flex: 1;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 12px;
+}}
 .toc-row {{
   display: grid;
-  grid-template-columns: 36px 1fr 64px;
+  grid-template-columns: 38px 1fr 66px;
   align-items: center;
   gap: 10px;
   text-decoration: none;
   background: #0F1525;
   border: 1.5px solid #273556;
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 10px 14px;
 }}
-.toc-num {{ font-size: 19px; font-weight: 800; }}
-.toc-txt {{ font-size: 15.5px; font-weight: 600; color: #EDF2FC; line-height: 1.28; }}
+.toc-num {{ font-size: 21px; font-weight: 800; }}
+.toc-txt {{ font-size: 16.8px; font-weight: 600; color: #EDF2FC; line-height: 1.25; }}
 .toc-pg {{
   text-align: right;
   font-size: 14px;
   font-weight: 700;
   color: #9AA8C7;
   background: #18223A;
-  padding: 3px 8px;
+  padding: 4px 8px;
   border-radius: 6px;
 }}
 
@@ -985,36 +1089,59 @@ code {{
 .tbl {{
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
-  line-height: 1.34;
+  font-size: 14.5px;
+  line-height: 1.3;
+}}
+.tbl-lg {{
+  font-size: 15.8px;
+  line-height: 1.36;
+}}
+.tbl-dense {{
+  font-size: 13.8px;
+  line-height: 1.25;
 }}
 .tbl th {{
   text-align: left;
   color: #9AA8C7;
   font-weight: 700;
   border-bottom: 1.5px solid #2B3A60;
-  padding: 6px 8px;
+  padding: 5px 8px;
 }}
 .tbl td {{
   border-bottom: 1px solid #202C49;
-  padding: 6px 8px;
+  padding: 5px 8px;
   vertical-align: top;
   color: #E2EAF9;
 }}
+.tbl-dense th, .tbl-dense td {{
+  padding: 4.5px 7px;
+}}
+.tbl-relaxed {{
+  font-size: 14.8px;
+  line-height: 1.34;
+}}
+.tbl-relaxed th, .tbl-relaxed td {{
+  padding: 8px 9px;
+}}
 .ul-clean {{
   margin: 0;
-  padding-left: 20px;
-  font-size: 15.5px;
-  line-height: 1.4;
+  padding-left: 19px;
+  font-size: 15px;
+  line-height: 1.36;
   color: #DCE5F7;
 }}
-.ul-clean li {{ margin-bottom: 6px; }}
+.ul-lg {{
+  font-size: 16.5px;
+  line-height: 1.44;
+}}
+.ul-clean li {{ margin-bottom: 5px; }}
+.ul-lg li {{ margin-bottom: 9px; }}
 
 /* Callouts */
 .callout {{
   background: #11192E;
   border-radius: 12px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-left: 5px solid #00F0FF;
   border-top: 1px solid #253356;
   border-right: 1px solid #253356;
@@ -1023,38 +1150,45 @@ code {{
 .call-cyan {{ border-left-color: #00F0FF; }}
 .call-mag {{ border-left-color: #FF2A85; }}
 .call-lime {{ border-left-color: #B8FF00; }}
-.call-tag {{ font-size: 13px; font-weight: 800; letter-spacing: 0.7px; margin-bottom: 4px; }}
-.callout p {{ margin: 0; font-size: 15.5px; line-height: 1.38; color: #DCE5F7; }}
+.call-tag {{ font-size: 13px; font-weight: 800; letter-spacing: 0.7px; margin-bottom: 3px; }}
+.callout p {{ margin: 0; font-size: 15px; line-height: 1.34; color: #DCE5F7; }}
 
 /* Screenshot placeholders & filled */
 .shot-box {{
   background: #101729;
   border-radius: 14px;
-  padding: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+  min-height: 0;
 }}
 .shot-placeholder {{
   border: 2px dashed #00F0FF;
 }}
 .shot-filled {{
   border: 1.5px solid #00F0FF;
-  padding: 10px;
+  padding: 6px 8px 5px;
   justify-content: space-between;
+  overflow: hidden;
 }}
 .shot-filled img {{
+  flex: 1 1 0;
+  min-height: 0;
   width: 100%;
-  height: calc(100% - 28px);
+  height: 100%;
   object-fit: contain;
   border-radius: 6px;
+  display: block;
 }}
 .shot-cap {{
+  flex-shrink: 0;
   font-size: 13.5px;
   color: #9AA8C7;
   margin-top: 4px;
+  line-height: 1.2;
 }}
 .shot-icon {{ margin-bottom: 8px; opacity: 0.9; }}
 .shot-title {{ font-size: 18px; font-weight: 700; color: #EDF2FC; margin-bottom: 6px; }}
@@ -1092,8 +1226,8 @@ code {{
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid #202D4B;
-  padding-top: 10px;
-  margin-top: 12px;
+  padding-top: 7px;
+  margin-top: 8px;
   flex-shrink: 0;
 }}
 .foot-left {{ font-size: 14px; color: #7C8BB0; }}
